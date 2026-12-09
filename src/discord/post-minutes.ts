@@ -2,7 +2,7 @@ import { AttachmentBuilder } from 'discord.js';
 import type { GuildBasedChannel, TextBasedChannel } from 'discord.js';
 
 const DISCORD_LIMIT = 2000;
-const HARD_FALLBACK_AT = 5; // 5メッセージを超える分割なら添付に切り替え
+const HARD_FALLBACK_AT = 5;
 
 export async function postMinutes(
   channel: GuildBasedChannel & TextBasedChannel,
@@ -25,7 +25,6 @@ export async function postMinutes(
   }
 }
 
-/** Markdown を 2000 字以内のチャンクに分割。コードブロックや箇条書きを跨ぐとき安全側で改行で切る。 */
 function splitForDiscord(text: string): string[] {
   if (text.length <= DISCORD_LIMIT) return [text];
 
@@ -33,7 +32,6 @@ function splitForDiscord(text: string): string[] {
   let buf = '';
   for (const line of text.split('\n')) {
     if (line.length > DISCORD_LIMIT) {
-      // 1行が長すぎる場合は強制分割
       if (buf) {
         result.push(buf);
         buf = '';
