@@ -35,9 +35,7 @@ export class RecordingSession {
   private recorders = new Map<string, SpeakerRecorder>();
   private startedAt = 0;
   private stopped = false;
-  /** 既にトランスクライブ済みの過去チャンク（時系列に append される） */
   private accumulator: MergedSegment[] = [];
-  /** snapshot/stop の直列化用 mutex */
   private mutex: Promise<void> = Promise.resolve();
 
   constructor(init: RecordingSessionInit) {
@@ -112,7 +110,6 @@ export class RecordingSession {
     recorder.beginUtterance();
   }
 
-  /** 中間サマリを生成（録音は継続）。直列実行を保証する。 */
   snapshot(): Promise<void> {
     const next = this.mutex.then(() => this.snapshotInner());
     this.mutex = next.catch(() => undefined);
@@ -161,7 +158,6 @@ export class RecordingSession {
     await postMinutes(this.textChannel, `📌 **中間サマリ**\n\n${minutes}`);
   }
 
-  /** 録音停止 → 残りのチャンクを文字起こし → 全体議事録生成 → 投稿 → クリーンアップ */
   stop(): Promise<void> {
     const next = this.mutex.then(() => this.stopInner());
     this.mutex = next.catch(() => undefined);
@@ -189,7 +185,6 @@ export class RecordingSession {
         try {
           this.connection.destroy();
         } catch {
-          /* noop */
         }
         this.connection = null;
       }

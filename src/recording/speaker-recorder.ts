@@ -4,13 +4,6 @@ import prism from 'prism-media';
 import { SpeakerFfmpeg } from './ffmpeg-encoder.js';
 import { logger } from '../util/logger.js';
 
-/**
- * 1ユーザー分の録音を担当するクラス。
- * - 話者別に1本の OGG/Opus ファイルを生成
- * - 発話ごとに receiver.subscribe を行い、Opus → PCM → ffmpeg stdin へ流す
- * - 無音区間中は stdin に何も流さないので、ファイルに無音は含まれない
- * - rotate() を呼ぶと現行 ffmpeg を flush し、新しいファイルで録音継続できる
- */
 export class SpeakerRecorder {
   readonly userId: string;
   readonly username: string;
@@ -41,7 +34,6 @@ export class SpeakerRecorder {
     return this.currentPath;
   }
 
-  /** speaking.start イベントから呼ばれる。 */
   beginUtterance(): void {
     if (this.rotating) return;
     if (this.activeUtterance) return;
@@ -65,7 +57,6 @@ export class SpeakerRecorder {
       try {
         decoder.destroy();
       } catch {
-        /* noop */
       }
     };
 
@@ -77,10 +68,6 @@ export class SpeakerRecorder {
     });
   }
 
-  /**
-   * 現行の OGG ファイルを flush し、新しいファイルで録音を継続する。
-   * 戻り値: 直前まで書き込んでいた完了済みファイルのパス。
-   */
   async rotate(): Promise<string> {
     this.rotating = true;
     try {
@@ -88,7 +75,6 @@ export class SpeakerRecorder {
         try {
           (this.activeStream as { destroy?: () => void }).destroy?.();
         } catch {
-          /* noop */
         }
         this.activeStream = null;
         this.activeUtterance = null;
@@ -114,7 +100,6 @@ export class SpeakerRecorder {
       try {
         (this.activeStream as { destroy?: () => void }).destroy?.();
       } catch {
-        /* noop */
       }
       this.activeStream = null;
       this.activeUtterance = null;
